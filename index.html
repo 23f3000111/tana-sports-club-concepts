@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TANA Sports Club | Two website concepts</title>
+<meta name="description" content="Two website concepts for TANA Sports Club and TANA Activewear, Kuala Lumpur: Grounded and Rally.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5b1729">
+<link rel="icon" type="image/png" href="shared/img/brand/favicon.png">
+<link rel="apple-touch-icon" href="shared/img/brand/apple-touch-icon.png">
+<link rel="preload" href="shared/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Newsreader'; src: url('shared/fonts/newsreader.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: 'Fraunces'; src: url('shared/fonts/fraunces.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  :root { --maroon: #5b1729; --ink: #2a2124; --mute: #6b6265; --line: #ebe5e6; --soft: #f4f5f8; --gold: #b08a4e; --gold-ink: #86662f; --ball: #e2f15a; --ease: cubic-bezier(.2, .7, .2, 1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #fff; color: var(--ink); font: 400 17.5px/1.6 'Newsreader', Georgia, serif; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .wrap { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding: 26px 0 56px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid #eadfc9; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand img { width: 56px; }
+  .brand strong { display: block; font-size: 24px; letter-spacing: .14em; color: var(--maroon); line-height: 1; }
+  .brand span { font-size: 14.5px; color: var(--gold-ink); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stats a { padding: 8px 15px; border-radius: 999px; background: var(--soft); font-size: 14.5px; font-weight: 600; text-decoration: none; }
+  .stats a:hover { background: #ece7df; }
+  h1 { margin: 34px 0 0; max-width: 22ch; font-weight: 430; font-size: clamp(38px, 4.4vw, 62px); line-height: 1.02; letter-spacing: -.022em; color: var(--maroon); }
+  .intro { margin: 16px 0 0; max-width: 70ch; font-size: 18.5px; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 34px; }
+  .card { display: flex; flex-direction: column; border-radius: 16px; border: 1px solid var(--line); background: #fff; text-decoration: none; overflow: hidden; transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .3s; }
+  .card:hover, .card:focus-visible { transform: translateY(-6px); border-color: #ddc9a6; box-shadow: 0 40px 70px -46px rgba(91, 23, 41, .5); }
+  .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .shot { margin: 12px 12px 0; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 1.1s var(--ease); }
+  .card:hover .shot img { transform: scale(1.03); }
+  .body { display: grid; gap: 10px; padding: 22px 26px 28px; }
+  .which { font-size: 14.5px; font-weight: 600; color: var(--gold-ink); }
+  .title { font-weight: 450; font-size: 46px; line-height: 1; letter-spacing: -.02em; color: var(--maroon); }
+  .card--b .title { font-family: 'Fraunces', Georgia, serif; font-weight: 900; font-variation-settings: 'SOFT' 100, 'WONK' 1; letter-spacing: -.03em; color: #6e1930; }
+  .desc { font-size: 16.5px; max-width: 60ch; color: var(--mute); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { padding: 5px 11px; border-radius: 999px; background: var(--soft); font-size: 13.5px; font-weight: 600; color: var(--maroon); }
+  .card--b .tags span:nth-child(4n+1) { background: #f8d3df; }
+  .card--b .tags span:nth-child(4n+2) { background: #d8e7f9; }
+  .card--b .tags span:nth-child(4n+3) { background: #eff7b8; }
+  .card--b .tags span:nth-child(4n+4) { background: #f6dcc8; }
+  .go { display: inline-flex; align-items: center; margin-top: 6px; width: max-content; height: 48px; padding: 0 24px; border-radius: 4px; background: var(--maroon); color: #fff; font-weight: 600; font-size: 16px; }
+  .card--b .go { border-radius: 999px; background: #6e1930; font-family: 'Fraunces', Georgia, serif; font-weight: 700; }
+  .shared { margin-top: 34px; padding: 26px 28px; border-radius: 16px; background: var(--soft); display: grid; grid-template-columns: 300px 1fr; gap: 10px 36px; }
+  .shared h2 { margin: 0; font-weight: 500; font-size: 26px; line-height: 1.2; color: var(--maroon); }
+  .shared p { margin: 8px 0 0; font-size: 15px; color: var(--mute); }
+  .shared ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; font-size: 16px; }
+  .shared li { padding-left: 18px; position: relative; }
+  .shared li::before { content: ''; position: absolute; left: 0; top: .64em; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .shared strong { color: var(--ink); }
+  footer { margin-top: 26px; font-size: 14px; color: var(--mute); }
+  @media (max-width: 900px) { .grid, .shared, .shared ul { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="shared/img/brand/crest-160.webp" alt="" width="56" height="55"><span><strong>TANA</strong><span>Sports Club and TANA Activewear</span></span></a>
+    <div class="stats">
+      <a href="https://reclub.co/clubs/@tana-sportsclub" target="_blank" rel="noopener">814 members on Reclub</a>
+      <a href="https://www.instagram.com/tanasportsclub/" target="_blank" rel="noopener">@tanasportsclub</a>
+      <a href="https://www.instagram.com/tana_activewear/" target="_blank" rel="noopener">@tana_activewear</a>
+    </div>
+  </header>
+
+  <h1>Two website concepts for TANA Sports Club</h1>
+  <p class="intro">One serious and classy, one colourful and fun. Both are white first with the crest’s maroon and gold, set in serif type, and both book games on Reclub, sign up the community, take membership applications, collect reviews and run a club chat that captures every enquiry.</p>
+
+  <div class="grid">
+    <a class="card card--a" href="site-a-grounded/">
+      <div class="shot"><img src="shared/img/chooser-a.webp" alt="Concept A, Grounded: the home page" width="1440" height="900"></div>
+      <div class="body">
+        <span class="which">Concept A, serious style</span>
+        <span class="title">Grounded</span>
+        <span class="desc">After Active-X and Unwind. A members’ club feel: white space, the crest’s maroon and gold used finely, one serif family from headline to text. A TANA player crouches on a padel court drawn in gold lines that trace themselves as the page loads. Calm, elegant motion.</span>
+        <span class="tags"><span>Newsreader serif</span><span>Gold court lines</span><span>Calm motion</span><span>Next game from Reclub</span><span>Membership plans</span></span>
+        <span class="go">Open Grounded</span>
+      </div>
+    </a>
+    <a class="card card--b" href="site-b-rally/">
+      <div class="shot"><img src="shared/img/chooser-b.webp" alt="Concept B, Rally: the home page" width="1440" height="900"></div>
+      <div class="body">
+        <span class="which">Concept B, fun style</span>
+        <span class="title">Rally</span>
+        <span class="desc">After Bonanza and Scoop, with RAIL’s header animation: TANA swing tags slide along a brass rail and swing into place, one per set and colourway. Colours from TANA’s own range and the courts, a pick-your-game picker, stacked looks, score-card reviews and a giant TANA sign-off. Bouncy motion.</span>
+        <span class="tags"><span>Fraunces, soft and wonky</span><span>The rail</span><span>Bouncy motion</span><span>Pick your game</span><span>Club passes</span></span>
+        <span class="go">Open Rally</span>
+      </div>
+    </a>
+  </div>
+
+  <section class="shared" aria-label="In both concepts">
+    <div>
+      <h2>In both concepts</h2>
+      <p>Requests, sign-ups and chats are kept in the visitor’s browser for the demo. Open “Club desk (demo)” in either footer to see what the team receives.</p>
+    </div>
+    <ul>
+      <li><strong>Book your game</strong> for padel and pickleball, linked to the TANA Sports Club page on Reclub, with the next real game</li>
+      <li><strong>Ace, the club chat</strong>, MIR style: a lead gate first, then it finds a game, signs you up, takes membership, sizes and orders</li>
+      <li><strong>Join the community</strong>: a sign-up that suggests a first game and hands over to Reclub and WhatsApp</li>
+      <li><strong>Membership</strong>: Community, Club Member and Team TANA, with an application form</li>
+      <li><strong>Reviews</strong>: a review form with approval on the club desk (sample cards until members write in)</li>
+      <li><strong>TANA Activewear</strong>: the five sets with every colour, sizes, size finder and WhatsApp orders</li>
+      <li><strong>Directions in the page</strong> to Cave by PP Club, The Hood and the TANA office, with Google Maps and Waze</li>
+      <li><strong>Socials and contact</strong>: both Instagram accounts, WhatsApp, a call button and email, as the audit asked</li>
+    </ul>
+  </section>
+
+  <footer>TANA Activewear Sdn Bhd, 2-27-28 M City, Jalan Ampang, Kuala Lumpur. Photos from TANA Activewear’s own shoot and the club’s Instagram.</footer>
+</div>
+</body>
+</html>
