@@ -9,6 +9,7 @@
   const TS = window.TS;
 
   const brand = {
+    name: 'TANA Activewear',
     club: 'TANA Sports Club',
     label: 'TANA Activewear',
     company: 'TANA Activewear Sdn Bhd',
@@ -27,6 +28,25 @@
     office: '2-27-28 M City, Jalan Ampang, 55000 Kuala Lumpur',
     reply: 'We usually reply within 24 hours on business days.',
     founder: 'Fee Fazlin',
+  };
+
+  /* The owner. Her Reclub profile: "Founder of TANA Sports Club, a community of TANA Activewear Sdn Bhd"; she hosts
+     the club's padel nights there. Photos: the Tatler Padel Series day (August 2026), her Reclub profile picture and a
+     post from her Instagram. */
+  const founder = {
+    name: 'Fee Fazlin', short: 'Ms Fazlin', role: 'Owner of TANA Activewear and founder of TANA Sports Club',
+    bio: [
+      'Fee Fazlin owns TANA Activewear, a label built on one vision: a proudly Malaysian brand that celebrates our connection with nature, with high-performance sportswear that cares for the planet we call home.',
+      'She also founded TANA Sports Club, the label’s padel and pickleball community, and hosts many of its games herself, from Monday Competitive Padel to the Friday social nights.',
+    ],
+    photos: [
+      { src: 'people/fee-portrait.webp', alt: 'Fee Fazlin at the Tatler Padel Series, Kuala Lumpur', cap: 'At the Tatler Padel Series, August 2026' },
+      { src: 'people/fee-full.webp', alt: 'Fee Fazlin in the TANA club jersey', cap: 'In the TANA club jersey' },
+      { src: 'club/tatler.webp', alt: 'Fee Fazlin with TANA Sports Club members at the Tatler Padel Series', cap: 'With the club, Tatler Padel Series' },
+      { src: 'people/fee-court.webp', alt: 'Fee Fazlin at a padel club, from her Reclub profile', cap: 'Her Reclub profile picture' },
+      { src: 'people/fee-bali.webp', alt: 'A morning padel game at Bali Padel Academy, from Fee Fazlin’s Instagram', cap: 'A morning game at Bali Padel Academy, from her Instagram' },
+    ],
+    reclub: 'https://reclub.co/players/@nfawofficial-252',
   };
 
   const stats = { members: 814, activities: 63, wearFollowers: 2399, clubFollowers: 237, lowest: 25 };
@@ -81,62 +101,62 @@
 
   /* The five TANA Activewear sets, as listed on tanaactivewear.com (prices in RM). Images are the brand's own shoot. */
   const products = [
-    { id: 'prestige', name: 'TANA Prestige Courtwear', short: 'Prestige Courtwear', price: 309, stock: '8 left', tag: 'Grounded in style',
+    { id: 'prestige', acts: ['court'], soldOut: [], name: 'TANA Prestige Courtwear', short: 'Prestige Courtwear', price: 309, stock: '8 left', tag: 'Grounded in style',
       url: 'https://tanaactivewear.com/product/tana-prestige-courtwear/', sizes: ['S', 'M', 'L'],
       lead: 'A racquet sports set: a cropped sports bra and a pleated skirt with built-in shorts, from match point to post-game coffee.',
       benefits: ['Premium sustainable material, made with energy-efficient methods and water-saving dyeing', 'Pleated skirt for movement and elegance with every step', 'Removable cups', 'TANA reflective silver logo', 'Performance-ready, yet chic for casual styling'],
       best: ['Tennis, pickleball, padel and badminton', 'Training sessions and practice', 'Off-court athleisure'],
       colours: [
-        { name: 'Black', hex: '#1f1f25', imgs: ['0032-1803', '0044-2813', '0014-1786'] },
-        { name: 'Pink', hex: '#f3b6c8', imgs: ['0735653', '0745663'] },
-        { name: 'Blue', hex: '#b5c9ee', imgs: ['0797715', '0812728'] },
-        { name: 'White', hex: '#f1f1ee', imgs: ['0056-1819', '0109-1861'] },
+        { name: 'Black', fam: 'black', hex: '#1f1f25', imgs: ['0032-1803', '0044-2813', '0014-1786'] },
+        { name: 'Pink', fam: 'pink', hex: '#f3b6c8', imgs: ['0735653', '0745663'] },
+        { name: 'Blue', fam: 'blue', hex: '#b5c9ee', imgs: ['0797715', '0812728'] },
+        { name: 'White', fam: 'white', hex: '#f1f1ee', imgs: ['0056-1819', '0109-1861'] },
       ] },
-    { id: 'velocity', name: 'TANA Velocity Pro Jacket', short: 'Velocity Pro Jacket', price: 259, stock: 'In stock', tag: 'Streamlined power',
+    { id: 'velocity', acts: ['layers', 'court', 'training'], soldOut: [], name: 'TANA Velocity Pro Jacket', short: 'Velocity Pro Jacket', price: 259, stock: 'In stock', tag: 'Streamlined power',
       url: 'https://tanaactivewear.com/product/tana-velocity-pro-jacket/', sizes: ['XS', 'S', 'M', 'L'],
       lead: 'Performance with a luxury finish: precise contouring and sleek seam lines for the warm-up, the match and the drive home.',
       benefits: ['Sculpted fit with body lines that shape an athletic silhouette', 'Protective neck zip guard that keeps skin comfortable', 'Hidden sleeve slot for a card or a key', 'Lightweight, breathable, sweat-wicking fabric', 'TANA reflective silver logo'],
       best: ['Court warm-ups: tennis, pickleball, badminton', 'Outdoor training and running', 'Studio-to-street layering and travel'],
       colours: [
-        { name: 'Espresso', hex: '#5b3027', imgs: ['0487-11186', '0496-11195', '0499-11197', '0484-11184'] },
-        { name: 'Velvet Powder', hex: '#d9a0b4', imgs: ['0365-11083', '0386-11102', '0369-11087'] },
-        { name: 'Belgian Blue', hex: '#93a5bf', imgs: ['0329-11053', '0341-11061', '0356-11075'] },
-        { name: 'Black', hex: '#22222a', imgs: ['0392-11108', '0409-11122', '0419-11131', '0421-11133'] },
-        { name: 'Albumin', hex: '#ebe6dd', imgs: ['0316-11041', '0319-11044'] },
-        { name: 'Graphite Ash', hex: '#75737b', imgs: ['0453-11161', '0458-11166', '0432-11144'] },
+        { name: 'Espresso', fam: 'brown', hex: '#5b3027', imgs: ['0487-11186', '0496-11195', '0499-11197', '0484-11184'] },
+        { name: 'Velvet Powder', fam: 'pink', hex: '#d9a0b4', imgs: ['0365-11083', '0386-11102', '0369-11087'] },
+        { name: 'Belgian Blue', fam: 'blue', hex: '#93a5bf', imgs: ['0329-11053', '0341-11061', '0356-11075'] },
+        { name: 'Black', fam: 'black', hex: '#22222a', imgs: ['0392-11108', '0409-11122', '0419-11131', '0421-11133'] },
+        { name: 'Albumin', fam: 'white', hex: '#ebe6dd', imgs: ['0316-11041', '0319-11044'] },
+        { name: 'Graphite Ash', fam: 'grey', hex: '#75737b', imgs: ['0453-11161', '0458-11166', '0432-11144'] },
       ] },
-    { id: 'motion', name: 'TANA Motion Contour Set', short: 'Motion Contour Set', price: 299, stock: '6 left', tag: 'Sleek lines, sculpted strength',
+    { id: 'motion', acts: ['training', 'court', 'studio'], soldOut: [], name: 'TANA Motion Contour Set', short: 'Motion Contour Set', price: 299, stock: '6 left', tag: 'Sleek lines, sculpted strength',
       url: 'https://tanaactivewear.com/product/tana-motion-contour-set/', sizes: ['S', 'M', 'L', 'XL'],
       lead: 'A supportive sports bra and sculpting high-rise leggings, with contour piping that follows your natural lines.',
       benefits: ['Contour piping for a streamlined silhouette', 'Medium support with racer-inspired straps', 'High-rise waistband that stays put', 'Moisture-wicking, stretch fabric for total freedom of motion', 'TANA reflective silver logo'],
       best: ['Court sports: pickleball, padel, tennis, badminton', 'High-intensity workouts and running', 'Yoga, pilates and studio training'],
       colours: [
-        { name: 'Black', hex: '#1c1c22', imgs: ['0508-11205', '0514-11210', '0522-11214', '0540-11227'] },
-        { name: 'Pink', hex: '#f2bccb', imgs: ['0658-11307', '0664-11312', '0663-11311'] },
-        { name: 'Blue', hex: '#a9cdee', imgs: ['0551-11234', '0575-11250'] },
-        { name: 'White', hex: '#f3f3f1', imgs: ['0585-11259', '0615-11283'] },
+        { name: 'Black', fam: 'black', hex: '#1c1c22', imgs: ['0508-11205', '0514-11210', '0522-11214', '0540-11227'] },
+        { name: 'Pink', fam: 'pink', hex: '#f2bccb', imgs: ['0658-11307', '0664-11312', '0663-11311'] },
+        { name: 'Blue', fam: 'blue', hex: '#a9cdee', imgs: ['0551-11234', '0575-11250'] },
+        { name: 'White', fam: 'white', hex: '#f3f3f1', imgs: ['0585-11259', '0615-11283'] },
       ] },
-    { id: 'eclipse', name: 'TANA Eclipse Flare Set', short: 'Eclipse Flare Set', price: 299, stock: '3 left', tag: 'Retro lines, modern performance',
+    { id: 'eclipse', acts: ['studio'], soldOut: [], name: 'TANA Eclipse Flare Set', short: 'Eclipse Flare Set', price: 299, stock: '3 left', tag: 'Retro lines, modern performance',
       url: 'https://tanaactivewear.com/product/tana-eclipse-flare-set/', sizes: ['S', 'M', 'L', 'XL'],
       lead: 'Contrast piping, a flattering V-waistband and a retro flare cut. Made to stand out in the studio, on court or on the go.',
       benefits: ['Flare hem that lengthens the leg', 'V-waistband that flatters without digging in', 'Medium support sports bra for training and all-day wear', 'Contrast piping for bold definition', 'Moisture-wicking fabric'],
       best: ['Court sports warm-up and post-game', 'Yoga, pilates and barre', 'Gym-to-street styling'],
       colours: [
-        { name: 'Brown', hex: '#a07a5a', imgs: ['0645574', '0654583', '0665593'] },
-        { name: 'Pink', hex: '#f0b3c6', imgs: ['0525476', '0547494', '0562508', '0577523'] },
-        { name: 'Black', hex: '#1e2030', imgs: ['0604539', '0608543', '0611546'] },
-        { name: 'Blue', hex: '#2a3a6b', imgs: ['0708632', '0715638', '0719640'] },
+        { name: 'Brown', fam: 'brown', hex: '#a07a5a', imgs: ['0645574', '0654583', '0665593'] },
+        { name: 'Pink', fam: 'pink', hex: '#f0b3c6', imgs: ['0525476', '0547494', '0562508', '0577523'] },
+        { name: 'Black', fam: 'black', hex: '#1e2030', imgs: ['0604539', '0608543', '0611546'] },
+        { name: 'Blue', fam: 'blue', hex: '#2a3a6b', imgs: ['0708632', '0715638', '0719640'] },
       ] },
-    { id: 'studio', name: 'TANA Studio Luxe Set', short: 'Studio Luxe Set', price: 299, stock: 'In stock', tag: 'Where luxury meets movement',
+    { id: 'studio', acts: ['studio'], soldOut: ['Blue|S', 'Grey|L'], name: 'TANA Studio Luxe Set', short: 'Studio Luxe Set', price: 299, stock: 'In stock', tag: 'Where luxury meets movement',
       url: 'https://tanaactivewear.com/product/tana-studio-luxe-set/', sizes: ['S', 'M', 'L', 'XL'],
       lead: 'A sculpted sports bra and contemporary flare pants with an ankle slit, crafted for women who want both function and style.',
       benefits: ['Tailored flare pants with an ankle slit for freedom of movement', 'Medium-support bra with contrast detailing', 'Soft-touch, sweat-wicking, four-way stretch', 'Made with sustainable materials', 'TANA reflective silver logo'],
       best: ['Yoga, barre, pilates and dance', 'Low to medium intensity training', 'Travel and athleisure'],
       colours: [
-        { name: 'Pink', hex: '#f1b0c6', imgs: ['0238-1969', '0242-1973', '0256-1987', '0267-1998'] },
-        { name: 'Black', hex: '#1c1c22', imgs: ['0280-11010', '0273-11003', '0287-11017', '0296-11024'] },
-        { name: 'Blue', hex: '#4f6fa8', imgs: ['0141-1888', '0150-1893'] },
-        { name: 'Grey', hex: '#b9bcc2', imgs: ['0204-1936', '0220-1951'] },
+        { name: 'Pink', fam: 'pink', hex: '#f1b0c6', imgs: ['0238-1969', '0242-1973', '0256-1987', '0267-1998'] },
+        { name: 'Black', fam: 'black', hex: '#1c1c22', imgs: ['0280-11010', '0273-11003', '0287-11017', '0296-11024'] },
+        { name: 'Blue', fam: 'blue', hex: '#4f6fa8', imgs: ['0141-1888', '0150-1893'] },
+        { name: 'Grey', fam: 'grey', hex: '#b9bcc2', imgs: ['0204-1936', '0220-1951'] },
       ] },
   ];
   const fabric = ['78% polyester, 22% spandex performance stretch', 'Machine wash cold with like colours', 'No bleach, tumble dry low, line dry recommended'];
@@ -167,11 +187,11 @@
   /* No public reviews exist yet (no Google listing, none on Reclub). These are labelled samples that show the layout;
      the review form collects real ones, which wait on the club desk for approval. */
   const reviews = [
-    { id: 's1', sample: true, stars: 5, session: 'Friday Social Padel', text: 'Came alone on a Friday and left with a team. Fair rotations, new balls and hosts who learn your name by the second week.' },
-    { id: 's2', sample: true, stars: 5, session: 'Sunday Pickleball Nights', text: 'The easiest way to start pickleball in KL. Nobody minds that you are new, and RM25 for two hours is hard to beat.' },
-    { id: 's3', sample: true, stars: 5, session: 'Prestige Courtwear', text: 'The pleated skirt moves with you and the shorts underneath stay put. I play in it on Monday and wear it to coffee after.' },
-    { id: 's4', sample: true, stars: 5, session: 'Monday Competitive Padel', text: 'Proper games with players at your level. First to four keeps the rotation quick and everyone gets court time.' },
-    { id: 's5', sample: true, stars: 5, session: 'Social Gathering', text: 'A celebration more than a tournament. Good food, prizes and a room full of people who all love padel.' },
+    { id: 's1', sample: true, stars: 5, session: 'Prestige Courtwear', text: 'The pleated skirt moves with you and the shorts underneath stay put. I play in it on Monday and wear it to coffee after.' },
+    { id: 's2', sample: true, stars: 5, session: 'Velocity Pro Jacket', text: 'Fits like it was cut for me, and the sleeve pocket is perfect for a card and a key. I own it in two colours now.' },
+    { id: 's3', sample: true, stars: 5, session: 'Motion Contour Set', text: 'The waistband stays up through a full padel session, and the piping is even more flattering in person.' },
+    { id: 's4', sample: true, stars: 5, session: 'Friday Social Padel', text: 'Came alone on a Friday and left with a team. Fair rotations, new balls and hosts who learn your name by the second week.' },
+    { id: 's5', sample: true, stars: 5, session: 'Studio Luxe Set', text: 'Soft, no see-through when I bend in pilates, and the flare with the ankle slit looks great off the mat too.' },
   ];
 
   /* From the club's Instagram */
@@ -213,7 +233,9 @@
     ],
   };
 
-  TS.data = { brand, stats, venues, sessions, rules, steps, products, fabric, shipping, sizes, tiers, reviews, journal, faq };
+  const activities = { court: 'Court', training: 'Training', studio: 'Studio', layers: 'Layers' };
+  const families = { pink: 'Pinks', blue: 'Blues', black: 'Blacks', brown: 'Browns', white: 'Whites', grey: 'Greys' };
+  TS.data = { brand, founder, activities, families, stats, venues, sessions, rules, steps, products, fabric, shipping, sizes, tiers, reviews, journal, faq };
 
   TS.session = (id) => sessions.find((s) => s.id === id);
   TS.product = (id) => products.find((p) => p.id === id);

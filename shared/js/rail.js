@@ -40,6 +40,37 @@
     tl.from(TS.$$('.rail-foot span', root), { autoAlpha: 0, y: 10, duration: 0.6, stagger: 0.1 }, '-=1.6');
   }
 
+  /* Pick a colour: one column per colour family, each listing every TANA piece in it */
+  function colourPicker() {
+    const box = TS.$('[data-colour-picker]');
+    if (!box) return;
+    const { h } = TS;
+    const groups = [
+      { id: 'pink', name: 'Pinks', tone: 'velvet', fams: ['pink'] },
+      { id: 'blue', name: 'Blues', tone: 'sky', fams: ['blue'] },
+      { id: 'black', name: 'Blacks', tone: 'ball', fams: ['black'] },
+      { id: 'brown', name: 'Browns', tone: 'mocha', fams: ['brown'] },
+      { id: 'white', name: 'Whites and greys', tone: 'lilac', fams: ['white', 'grey'] },
+    ];
+    groups.forEach((g, gi) => {
+      const items = [];
+      TS.data.products.forEach((p) => p.colours.forEach((c) => { if (g.fams.includes(c.fam)) items.push({ p, c }); }));
+      const low = Math.min(...items.map((x) => x.p.price));
+      box.appendChild(h('article.flav.tone-' + g.tone + (gi === 0 ? '.is-open' : ''), { tabindex: '0', data: { fam: g.id } }, [
+        h('h3.flav-t', g.name),
+        h('div.flav-body', [
+          h('p.flav-sport', items.length + ' pieces, from ' + TS.money(low)),
+          h('div.cp-items', items.map(({ p, c }) => h('button.cp-item', { type: 'button', 'data-product': p.id, 'data-colour': c.name, 'aria-label': p.short + ' in ' + c.name + ', ' + TS.money(p.price) }, [
+            h('span.cp-img', h('img', { src: TS.kit(c.imgs[0]), alt: '', width: 720, height: 1080, loading: 'lazy' })),
+            h('b', p.short.replace(' Set', '').replace(' Pro Jacket', ' Jacket')), h('span', c.name), h('i', TS.money(p.price)),
+          ]))),
+          h('div.flav-cta', [h('a.btn.btn-ink', { href: 'shop.html?fam=' + g.fams[0] }, 'Shop all ' + g.name.toLowerCase())]),
+        ]),
+      ]));
+    });
+    box.setAttribute('data-flavours', '');
+  }
+
   function flavours() {
     const box = TS.$('[data-flavours]');
     if (!box) return;
@@ -93,5 +124,7 @@
     });
   }
 
-  TS.rally = () => { icons(); rail(); flavours(); looks(); wordmark(); };
+  /* built before the motion layer starts, so their reveals see them */
+  TS.rallyPre = () => { icons(); colourPicker(); };
+  TS.rally = () => { rail(); flavours(); looks(); wordmark(); };
 })();

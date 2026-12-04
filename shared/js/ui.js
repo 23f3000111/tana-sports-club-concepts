@@ -186,18 +186,25 @@
     TS.sheet(body, { label: s.name, className: 'is-session' });
   };
 
-  /* A TANA set, with its colours */
-  TS.productCard = (id, colourName) => {
+  /* A TANA set, with its colours and sizes: add it to the bag, or order it on WhatsApp */
+  TS.productCard = (id, colourName, sizeName) => {
     const p = TS.product(id);
     if (!p) return;
     let ci = Math.max(0, p.colours.findIndex((c) => c.name === colourName));
-    let size = '';
+    let size = p.sizes.includes(sizeName) ? sizeName : '';
     const main = h('img.pc-main', { alt: '', width: 720, height: 1080 });
     const thumbs = h('div.pc-thumbs');
     const colourName_ = h('span.pc-colour-name');
     const swatches = h('div.pc-swatches', { role: 'radiogroup', 'aria-label': 'Colour' });
     const sizeBox = h('div.pc-sizes', { role: 'radiogroup', 'aria-label': 'Size' });
-    const wa = h('a.btn.btn-main', { target: '_blank', rel: 'noopener' }, [TS.brandIcon('whatsapp'), 'Order on WhatsApp']);
+    const note = h('p.pc-note', { 'aria-live': 'polite' });
+    const addBtn = h('button.btn.btn-main.pc-add', { type: 'button', on: { click: () => {
+      const c = p.colours[ci];
+      if (!size) { note.textContent = 'Pick your size first.'; sizeBox.classList.add('is-bad'); return; }
+      if (TS.soldOut(p.id, c.name, size)) { note.textContent = c.name + ' is sold out in ' + size + '. Try another size or colour.'; return; }
+      TS.bag.add({ pid: p.id, colour: c.name, size }, { source: 'product' });
+    } } }, [TS.icon('bag'), 'Add to bag']);
+    const wa = h('a.btn.btn-line', { target: '_blank', rel: 'noopener' }, [TS.brandIcon('whatsapp'), 'Order on WhatsApp']);
     const show = (k) => {
       const c = p.colours[ci];
       main.src = TS.kit(c.imgs[k]);
@@ -210,11 +217,19 @@
       thumbs.innerHTML = '';
       c.imgs.forEach((code, k) => thumbs.appendChild(h('button', { type: 'button', 'aria-label': 'Photo ' + (k + 1), on: { click: () => show(k) } }, h('img', { src: TS.kit(code), alt: '', loading: 'lazy', width: 72, height: 108 }))));
       TS.$$('button', swatches).forEach((b, j) => b.setAttribute('aria-checked', String(j === ci)));
+      TS.$$('button', sizeBox).forEach((b) => {
+        const out = TS.soldOut(p.id, c.name, b.dataset.size);
+        b.classList.toggle('is-out', out);
+        b.title = out ? 'Sold out in ' + c.name : '';
+        b.setAttribute('aria-label', b.dataset.size + (out ? ', sold out' : ''));
+      });
+      if (size && TS.soldOut(p.id, c.name, size)) note.textContent = c.name + ' is sold out in ' + size + '.';
+      else note.textContent = '';
       show(0);
       wa.href = TS.wa('Hello TANA, I would like the ' + p.name + ' in ' + c.name + (size ? ', size ' + size : '') + '. Is it available?');
     };
     p.colours.forEach((c, j) => swatches.appendChild(h('button.pc-sw', { type: 'button', role: 'radio', 'aria-label': c.name, title: c.name, style: { '--sw': c.hex }, on: { click: () => { ci = j; paint(); } } })));
-    p.sizes.forEach((sz) => sizeBox.appendChild(h('button.pc-size', { type: 'button', role: 'radio', 'aria-checked': 'false', on: { click: (e) => { size = sz; TS.$$('button', sizeBox).forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget))); paint(); } } }, sz)));
+    p.sizes.forEach((sz) => sizeBox.appendChild(h('button.pc-size', { type: 'button', role: 'radio', 'aria-checked': String(sz === size), data: { size: sz }, on: { click: (e) => { size = sz; sizeBox.classList.remove('is-bad'); TS.$$('button', sizeBox).forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget))); paint(); } } }, sz)));
     const body = h('div.pc', [
       h('div.pc-media', [main, thumbs]),
       h('div.pc-body', [
@@ -224,7 +239,9 @@
         h('p.pc-lead', p.lead),
         h('div.pc-row', [h('span.pc-label', ['Colour: ', colourName_]), swatches]),
         h('div.pc-row', [h('span.pc-label', ['Size ', h('button.pc-guide', { type: 'button', 'data-sizes': '' }, 'Size guide')]), sizeBox]),
-        h('div.sheet-actions', [wa, h('a.btn.btn-line', { href: p.url, target: '_blank', rel: 'noopener' }, ['Buy on tanaactivewear.com', h('span.sr-only', ' (opens in a new tab)')])]),
+        note,
+        h('div.sheet-actions', [addBtn, wa]),
+        h('p.pc-small', ['Free delivery in Malaysia over RM400. ', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, ['See it on tanaactivewear.com', h('span.sr-only', ' (opens in a new tab)')])]),
         h('details.pc-more', { open: true }, [h('summary', 'Why it works'), h('ul', p.benefits.map((x) => h('li', x)))]),
         h('details.pc-more', [h('summary', 'Best for'), h('ul', p.best.map((x) => h('li', x)))]),
         h('details.pc-more', [h('summary', 'Fabric and care'), h('ul', TS.data.fabric.map((x) => h('li', x)))]),
@@ -233,6 +250,37 @@
     ]);
     paint();
     TS.sheet(body, { label: p.name, className: 'is-product' });
+  };
+
+  /* The owner, Ms Fazlin: her photos, her story and where to find her */
+  TS.founderCard = (k) => {
+    const f = TS.data.founder;
+    let i = Math.max(0, Math.min(f.photos.length - 1, +k || 0));
+    const main = h('img.fc-main', { alt: '' });
+    const cap = h('p.fc-cap');
+    const strip = h('div.fc-strip', f.photos.map((ph, j) => h('button', { type: 'button', 'aria-label': ph.cap, on: { click: () => set(j) } }, h('img', { src: TS.img(ph.src), alt: '', loading: 'lazy' }))));
+    const set = (j) => {
+      i = j;
+      main.src = TS.img(f.photos[j].src);
+      main.alt = f.photos[j].alt;
+      cap.textContent = f.photos[j].cap;
+      TS.$$('button', strip).forEach((b, n) => b.setAttribute('aria-current', String(n === j)));
+    };
+    const body = h('div.fc', [
+      h('figure.fc-media', [main, cap, strip]),
+      h('div.fc-body', [
+        h('p.pc-tag', f.role),
+        h('h2.sheet-title', f.name),
+        ...f.bio.map((t) => h('p.fc-bio', t)),
+        h('div.sheet-actions', [
+          h('a.btn.btn-main', { href: 'shop.html' }, 'Shop the collection'),
+          h('a.btn.btn-line', { href: TS.data.brand.reclub, target: '_blank', rel: 'noopener' }, 'Play at one of her games'),
+        ]),
+        h('p.pc-small', [h('a', { href: f.reclub, target: '_blank', rel: 'noopener' }, 'Her Reclub profile'), ' and ', h('a', { href: TS.data.brand.igWear, target: '_blank', rel: 'noopener' }, '@tana_activewear'), '.']),
+      ]),
+    ]);
+    set(i);
+    TS.sheet(body, { label: f.name, className: 'is-founder' });
   };
 
   /* A post from the club's Instagram */
@@ -347,11 +395,12 @@
   };
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-session],[data-product],[data-journal],[data-sizes],[data-delivery],[data-directions]');
+    const t = e.target.closest('[data-session],[data-product],[data-journal],[data-sizes],[data-delivery],[data-directions],[data-founder]');
     if (!t || t.closest('.pc-sw, .pc-size')) return;
     e.preventDefault();
     if (t.hasAttribute('data-session')) TS.sessionCard(t.getAttribute('data-session'));
-    else if (t.hasAttribute('data-product')) TS.productCard(t.getAttribute('data-product'), t.getAttribute('data-colour'));
+    else if (t.hasAttribute('data-founder')) TS.founderCard(t.getAttribute('data-founder'));
+    else if (t.hasAttribute('data-product')) { if (TS.bag) TS.bag.close(); TS.productCard(t.getAttribute('data-product'), t.getAttribute('data-colour'), t.getAttribute('data-size')); }
     else if (t.hasAttribute('data-journal')) TS.journalCard(t.getAttribute('data-journal'));
     else if (t.hasAttribute('data-sizes')) TS.sizeGuide();
     else if (t.hasAttribute('data-delivery')) TS.deliveryCard();

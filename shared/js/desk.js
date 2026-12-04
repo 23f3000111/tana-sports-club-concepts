@@ -27,15 +27,17 @@
     { id: 'member', label: 'Membership', kinds: ['member'] },
     { id: 'review', label: 'Reviews to approve', kinds: ['review'] },
     { id: 'lead', label: 'Chat leads', kinds: ['lead', 'chat'] },
-    { id: 'question', label: 'Questions', kinds: ['question', 'collab', 'order'] },
-    { id: 'alert', label: 'Game alerts', kinds: ['alert'] },
+    { id: 'question', label: 'Questions', kinds: ['question', 'collab'] },
+    { id: 'alert', label: 'News and alerts', kinds: ['alert'] },
   ];
+  TABS.unshift({ id: 'order', label: 'Orders', kinds: ['order'] });
   const SAMPLES = {
+    order: [{ sample: true, kind: 'order', ref: 'TANA-00000', name: 'Sample customer', phone: '012-000 0002', email: 'customer@example.com', address: 'Jalan Ampang, 55000 Kuala Lumpur', items: [{ item: 'TANA Prestige Courtwear', colour: 'Black', size: 'M', qty: 1, price: 309 }], subtotal: 309, delivery: 10, total: 319, pay: 'fpx', status: 'Paid (demo)', created: '2026-12-03T10:12:00' }],
     signup: [{ sample: true, kind: 'signup', ref: 'TSC-0000', name: 'Sample player', phone: '012-000 0000', sport: 'Padel', level: 'Upper beginner', when: ['Weeknights'], heard: 'Instagram', created: '2026-11-30T20:15:00' }],
     member: [{ sample: true, kind: 'member', ref: 'TSM-0000', name: 'Sample member', phone: '012-000 0001', tier: 'Club Member', price: 'RM39 a month', sport: 'Both', level: 'Intermediate', start: 'January 2027', status: 'New', created: '2026-12-01T09:40:00' }],
   };
 
-  let dlg = null, tab = 'signup';
+  let dlg = null, tab = 'order';
   const fmtWhen = (iso) => (iso ? TS.stamp(iso) : '');
   const waTo = (phone, text) => 'https://wa.me/' + String(phone || '').replace(/\D/g, '').replace(/^0/, '60') + '?text=' + encodeURIComponent(text);
   const table = (head, rows) => h('div.dk-scroll', h('table.dk-table', [h('thead', h('tr', head.map((x) => h('th', { scope: 'col' }, x)))), h('tbody', rows)]));
@@ -50,7 +52,22 @@
     const t = TABS.find((x) => x.id === tab);
     const rows = rowsFor(t);
     const box = h('div.dk-view');
-    if (tab === 'signup') {
+    if (tab === 'order') {
+      const payName = { fpx: 'FPX', card: 'Card', ewallet: 'E-wallet' };
+      box.appendChild(rows.length ? table(['When', 'Order', 'Customer', 'Items', 'Total', 'Status', ''], rows.map((r) => h('tr', { class: r.sample ? 'is-sample' : '' }, r.items ? [
+        h('td', fmtWhen(r.created)), h('td', [h('strong', r.ref), r.sample ? h('span.dk-ref', ' (sample)') : null, h('br'), h('span.dk-ref', payName[r.pay] || '')]),
+        h('td', [h('strong', r.name), h('br'), h('span.dk-ref', r.phone + ', ' + r.email), h('br'), h('span.dk-ref', r.address)]),
+        h('td', r.items.map((x) => h('div', x.qty + ' x ' + x.item.replace('TANA ', '') + ', ' + x.colour + ', ' + x.size))),
+        h('td', r.total == null ? TS.money(r.subtotal) + ' + delivery' : TS.money(r.total)),
+        h('td', h('span.dk-status' + (r.status === 'Shipped' ? '.is-ok' : ''), r.status || 'New')),
+        h('td', h('div.dk-acts', [
+          r.status !== 'Shipped' && !r.sample ? h('button.dk-btn.is-ok', { type: 'button', on: { click: () => { setField(r.id, { status: 'Shipped' }); TS.toast(r.ref + ' marked as shipped'); } } }, 'Mark shipped') : null,
+          h('a.dk-btn', { href: waTo(r.phone, 'Hello ' + TS.firstName(r.name) + ', this is TANA Activewear about your order ' + r.ref + '.'), target: '_blank', rel: 'noopener' }, 'WhatsApp'),
+        ])),
+      ] : [
+        h('td', fmtWhen(r.created)), h('td', [h('strong', 'From the chat'), h('br'), h('span.dk-ref', 'Sent on WhatsApp')]), h('td', [h('strong', r.name || ''), h('br'), h('span.dk-ref', r.phone || '')]), h('td', r.text || ''), h('td', ''), h('td', h('span.dk-status', 'Request')), h('td', ''),
+      ]))) : empty('No orders yet.'));
+    } else if (tab === 'signup') {
       box.appendChild(rows.length ? table(['When', 'Name', 'WhatsApp', 'Sport', 'Level', 'Plays', 'Heard via', ''], rows.map((r) => h('tr', { class: r.sample ? 'is-sample' : '' }, [
         h('td', fmtWhen(r.created)), h('td', [h('strong', r.name), h('br'), h('span.dk-ref', r.ref + (r.sample ? ' (sample)' : ''))]), h('td', r.phone), h('td', r.sport), h('td', r.level), h('td', (r.when || []).join(', ')), h('td', r.heard || ''),
         h('td', h('a.dk-btn', { href: waTo(r.phone, 'Hello ' + TS.firstName(r.name) + ', welcome to TANA Sports Club! Here are this week’s games: ' + TS.data.brand.reclub), target: '_blank', rel: 'noopener' }, 'Send games')),
@@ -122,7 +139,7 @@
         h('div', [h('strong', 'Club desk'), h('span', 'What the TANA team sees. Demo: records stay in this browser.')]),
         h('div.dk-head-acts', [
           h('button.dk-btn', { type: 'button', on: { click: csv } }, 'Export CSV'),
-          h('button.dk-btn.is-no', { type: 'button', on: { click: () => { if (confirm('Clear every demo record on this desk?')) { ['desk', 'reviews', 'reviewsOk', 'lead', 'chat', 'chatLead', 'chatId'].forEach((k) => TS.store.del(k)); TS.emit('desk:cleared'); TS.emit('reviews:changed'); refresh(); } } } }, 'Clear demo data'),
+          h('button.dk-btn.is-no', { type: 'button', on: { click: () => { if (confirm('Clear every demo record on this desk?')) { ['desk', 'reviews', 'reviewsOk', 'lead', 'chat', 'chatLead', 'chatId', 'bag'].forEach((k) => TS.store.del(k)); TS.emit('desk:cleared'); TS.emit('reviews:changed'); refresh(); } } } }, 'Clear demo data'),
           h('button.dk-x', { type: 'button', 'aria-label': 'Close the desk', on: { click: () => toggle(false) } }, TS.icon('close')),
         ]),
       ]),

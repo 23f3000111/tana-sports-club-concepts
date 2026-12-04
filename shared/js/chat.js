@@ -74,7 +74,7 @@
     const phone = h('input.ch-in', { type: 'tel', name: 'phone', autocomplete: 'tel', inputmode: 'tel', placeholder: 'WhatsApp number, e.g. 012-345 6789', 'aria-label': 'WhatsApp number', value: known.phone || '' });
     const email = h('input.ch-in', { type: 'email', name: 'email', autocomplete: 'email', placeholder: 'Email (optional)', 'aria-label': 'Email, optional', value: known.email || '' });
     let role = '';
-    const roleBox = h('div.ch-roles', { role: 'group', 'aria-label': 'I’m here to' }, ['Play a game', 'Join the club', 'Shop TANA'].map((r) => h('button.ch-role', { type: 'button', 'aria-pressed': 'false', on: { click: (e) => { role = r; TS.$$('.ch-role', roleBox).forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } } }, r)));
+    const roleBox = h('div.ch-roles', { role: 'group', 'aria-label': 'I’m here to' }, ['Shop TANA', 'Play a game', 'Join the club'].map((r) => h('button.ch-role', { type: 'button', 'aria-pressed': 'false', on: { click: (e) => { role = r; TS.$$('.ch-role', roleBox).forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } } }, r)));
     const ok = h('input', { type: 'checkbox', name: 'consent' });
     gateBox = h('form.ch-gate', { novalidate: true, on: { submit: (e) => {
       e.preventDefault();
@@ -97,14 +97,14 @@
       setTimeout(() => input.focus(), 50);
     } } }, [
       h('p.ch-gate-h', 'Before we start'),
-      h('p.ch-gate-p', 'So the club can pick up where this chat leaves off.'),
+      h('p.ch-gate-p', 'So the TANA team can pick up where this chat leaves off.'),
       name, phone, email,
       h('p.ch-gate-q', 'I’m here to'),
       roleBox,
-      h('label.ch-consent', [ok, h('span', 'TANA Sports Club may contact me about my enquiry.')]),
+      h('label.ch-consent', [ok, h('span', 'TANA Activewear may contact me about my enquiry.')]),
       err,
       h('button.btn.btn-main.ch-go', { type: 'submit' }, 'Start chatting'),
-      h('a.ch-wa', { href: TS.wa('Hello TANA Sports Club'), target: '_blank', rel: 'noopener' }, [TS.brandIcon('whatsapp'), 'Prefer WhatsApp? Chat with us directly']),
+      h('a.ch-wa', { href: TS.wa('Hello TANA'), target: '_blank', rel: 'noopener' }, [TS.brandIcon('whatsapp'), 'Prefer WhatsApp? Chat with us directly']),
     ]);
     log.appendChild(gateBox);
     panel.classList.add('is-gated');
@@ -113,16 +113,16 @@
 
   const PLAY = ['Find me a game', 'When is the next game?', 'Prices', 'Where do you play?', 'I’m a beginner'];
   const JOIN = ['Join the community', 'Membership', 'Find me a game', 'Social gatherings', 'Is it women only?'];
-  const SHOP = ['Show me the sets', 'Find my size', 'Delivery and returns', 'Order on WhatsApp', 'Find me a game'];
-  const MAIN = () => (lead && lead.role === 'Join the club' ? JOIN : lead && lead.role === 'Shop TANA' ? SHOP : PLAY);
+  const SHOP = ['Show me the sets', 'Find my size', 'Delivery and returns', 'Order a set', 'What’s new?'];
+  const MAIN = () => (lead && lead.role === 'Join the club' ? JOIN : lead && lead.role === 'Play a game' ? PLAY : SHOP);
   function greet(first) {
     const n = TS.firstName(lead.name);
     const intro = lead.role === 'Shop TANA'
-      ? 'I can show you the TANA sets, find your size and send your order to the team on WhatsApp.'
+      ? 'I can show you the TANA sets, find your size and put your order in the bag.'
       : lead.role === 'Join the club'
         ? 'I can sign you up to the community, explain membership, or find you a first game.'
-        : 'I can find a game at your level, tell you when the next one is, and how booking works.';
-    say((first ? 'Thanks, ' + n + '. ' : 'Welcome back, ' + n + '. ') + 'I’m ' + opts.name + ', the TANA Sports Club assistant. ' + intro + '\n\nWhat would you like to do?', { chips: MAIN() });
+        : lead.role === 'Play a game' ? 'I can find a game at your level with TANA Sports Club, tell you when the next one is, and how booking works.' : 'I can show you the TANA sets, find your size and send your order to the team.';
+    say((first ? 'Thanks, ' + n + '. ' : 'Welcome back, ' + n + '. ') + 'I’m ' + opts.name + ', the TANA Activewear assistant. ' + intro + '\n\nWhat would you like to do?', { chips: MAIN() });
   }
 
   const T = (re) => (txt) => re.test(txt);
@@ -145,8 +145,8 @@
       interest('Delivery');
       say(D().shipping.map((x) => '**' + x.h + ':** ' + x.t).join('\n') + '\n\nReturns for faulty or wrong items within 7 days: email ' + B().support + ' with your order number and photos.', { chips: [{ label: 'Delivery and returns', act: () => TS.deliveryCard() }, 'Show me the sets'] });
     } },
+    { id: 'order', test: T(/\b(place an order|order (one|a|an|the|it|this)|i want to (buy|order|get)|i('d| would) like to (buy|order)|how (do|can) i order|buy (one|it|the|a))\b/i), run: (txt) => startOrder(pidFrom(txt)) },
     { id: 'sets', test: T(/\b(activewear|kit|shop|buy|jacket|jackets|skirt|legging|leggings|flare|sports bra|prestige|velocity|motion contour|eclipse|studio luxe|outfit|clothes|wear|tana sets?)\b/i), run: (txt) => showSets(txt) },
-    { id: 'order', test: T(/\b(place an order|order (one|a|the|it)|i want to (buy|order)|how (do|can) i order|buy (one|it|the))\b/i), run: () => startOrder() },
     { id: 'price', test: T(/\b(price|prices|fee|fees|cost|how much|rm\s?\d+|payment|qr)\b|\bpay\b/i), run: () => {
       interest('Prices');
       say('Fees per player, per session:\n\n' + D().sessions.filter((s) => s.fee).map((s) => '• ' + s.name + ': **' + TS.money(s.fee) + '**').join('\n') + '\n\nPay to confirm once you’re on the list: the QR comes in the group chat. No refunds within 24 hours, but you can send a replacement.',
@@ -204,7 +204,7 @@
 
   function pass(q, kind) {
     if (TS.desk) TS.desk.add(kind || 'question', { name: lead && lead.name, phone: lead && lead.phone, text: q });
-    say('I’ll pass that to the club with your question written out, and they’ll reply on WhatsApp. If it can’t wait, send it yourself:', { chips: [{ label: 'Send on WhatsApp', href: TS.wa('Hello TANA Sports Club, this is ' + (lead ? lead.name : '') + '. ' + q) }, 'Find me a game'] });
+    say('I’ll pass that to the TANA team with your question written out, and they’ll reply on WhatsApp. If it can’t wait, send it yourself:', { chips: [{ label: 'Send on WhatsApp', href: TS.wa('Hello TANA, this is ' + (lead ? lead.name : '') + '. ' + q) }, 'Show me the sets'] });
   }
 
   /* ---------- flows ---------- */
@@ -266,10 +266,18 @@
     };
   }
 
+  /* which set a message is about: by name, or by what people call it */
+  function pidFrom(txt) {
+    const t = String(txt || '').toLowerCase();
+    const alias = [['velocity', /velocity|jacket/], ['prestige', /prestige|courtwear|skirt/], ['motion', /motion|contour|legging/], ['eclipse', /eclipse/], ['studio', /studio|luxe/]];
+    const a = alias.find(([, re]) => re.test(t));
+    return a ? a[0] : null;
+  }
   function showSets(txt) {
     interest('TANA Activewear');
     const ps = D().products;
-    const hit = ps.find((p) => new RegExp(p.id + '|' + p.short.split(' ')[0], 'i').test(txt || ''));
+    const hitId = pidFrom(txt);
+    const hit = hitId ? TS.product(hitId) : null;
     if (hit) {
       say('**' + hit.name + '**, ' + TS.money(hit.price) + '. ' + hit.lead + '\n\nColours: ' + hit.colours.map((c) => c.name).join(', ') + '. Sizes ' + hit.sizes.join(', ') + '.', { chips: [{ label: 'See it', act: () => TS.productCard(hit.id) }, { label: 'Order on WhatsApp', send: '__order:' + hit.id }, 'Find my size'] });
       return;
@@ -317,8 +325,10 @@
           flow.s = /not sure/i.test(s) ? '' : s.toUpperCase();
           const text = 'Hello TANA, this is ' + lead.name + '. I would like the ' + p.name + ' in ' + flow.c + (flow.s ? ', size ' + flow.s : ', please help me with the size') + '.';
           if (TS.desk) TS.desk.add('order', { name: lead.name, phone: lead.phone, text: p.name + ', ' + flow.c + (flow.s ? ', size ' + flow.s : ', size to confirm') + ', ' + TS.money(p.price) });
-          say('**' + p.name + '**, ' + flow.c + (flow.s ? ', size ' + flow.s : '') + ', ' + TS.money(p.price) + '. Send it to the team on WhatsApp and they’ll confirm stock and payment, or buy it now on the TANA website.',
-            { chips: [{ label: 'Send on WhatsApp', href: TS.wa(text) }, { label: 'Buy on tanaactivewear.com', href: p.url }] });
+          const out = flow.s && TS.soldOut(p.id, flow.c, flow.s);
+          const pick = { pid: p.id, colour: flow.c, size: flow.s };
+          say(out ? '**' + p.name + '** in ' + flow.c + ' is sold out in ' + flow.s + ' right now. Another size or colour?' : '**' + p.name + '**, ' + flow.c + (flow.s ? ', size ' + flow.s : '') + ', ' + TS.money(p.price) + '. Add it to your bag and check out, or send it to the team on WhatsApp.',
+            { chips: out ? [{ label: 'Pick again', send: '__order:' + p.id }] : (flow.s ? [{ label: 'Add to bag', act: () => { TS.bag.add(pick, { source: 'chat' }); } }] : [{ label: 'Find my size', send: 'Find my size' }]).concat([{ label: 'Send on WhatsApp', href: TS.wa(text) }]) });
           flow = null;
         };
       };
@@ -355,7 +365,8 @@
     if (/^(find me a game|find me a game at my level|something else)$/i.test(txt)) { startFind(); return; }
     if (/^join the community$/i.test(txt)) { startJoin(); return; }
     if (/^show me the sets$/i.test(txt)) { showSets(''); return; }
-    if (/^order on whatsapp$/i.test(txt)) { startOrder(); return; }
+    if (/^(order on whatsapp|order a set)$/i.test(txt)) { startOrder(); return; }
+    if (/^what’s new\??$/i.test(txt)) { showSets('new'); return; }
     if (/^find my size$/i.test(txt)) { startSize(); return; }
     const hit = INTENTS.find((i) => i.test(txt));
     if (hit) hit.run(txt);
@@ -365,17 +376,17 @@
 
   /* ---------- shell ---------- */
   function build() {
-    launch = h('button.ch-launch' + (scrollY < 200 ? '.is-away' : ''), { type: 'button', 'aria-label': 'Chat with TANA Sports Club', 'aria-expanded': 'false', on: { click: () => toggle() } }, [h('span.ch-launch-av', { 'aria-hidden': 'true' }), h('span.ch-launch-txt', 'Ask ' + opts.name), h('span.ch-dot', { 'aria-hidden': 'true' })]);
+    launch = h('button.ch-launch' + (scrollY < 200 ? '.is-away' : ''), { type: 'button', 'aria-label': 'Chat with TANA Activewear', 'aria-expanded': 'false', on: { click: () => toggle() } }, [h('span.ch-launch-av', { 'aria-hidden': 'true' }), h('span.ch-launch-txt', 'Ask ' + opts.name), h('span.ch-dot', { 'aria-hidden': 'true' })]);
     log = h('div.ch-log', { role: 'log', 'aria-live': 'polite' });
     chipsBox = h('div.ch-chips');
     input = h('input.ch-input', { type: 'text', placeholder: 'Type a message', 'aria-label': 'Message', autocomplete: 'off', maxlength: 400 });
     form = h('form.ch-form', { on: { submit: (e) => { e.preventDefault(); const v = input.value; input.value = ''; handle(v); } } }, [input, h('button.ch-send', { type: 'submit', 'aria-label': 'Send' }, TS.icon('arrow'))]);
-    panel = h('div.ch', { role: 'dialog', 'aria-label': 'Chat with TANA Sports Club', hidden: true, 'data-lenis-prevent': true }, [
+    panel = h('div.ch', { role: 'dialog', 'aria-label': 'Chat with TANA Activewear', hidden: true, 'data-lenis-prevent': true }, [
       h('header.ch-head', [h('span.ch-av.is-big', { 'aria-hidden': 'true' }), h('div', [h('strong', opts.name), h('span', [h('i.ch-live'), opts.sub])]),
-        h('a.ch-headwa', { href: TS.wa('Hello TANA Sports Club'), target: '_blank', rel: 'noopener', title: 'WhatsApp the club' }, [TS.brandIcon('whatsapp'), h('span.sr-only', 'WhatsApp')]),
+        h('a.ch-headwa', { href: TS.wa('Hello TANA'), target: '_blank', rel: 'noopener', title: 'WhatsApp TANA' }, [TS.brandIcon('whatsapp'), h('span.sr-only', 'WhatsApp')]),
         h('button.ch-x', { type: 'button', 'aria-label': 'Close the chat', on: { click: () => toggle(false) } }, TS.icon('close'))]),
       log, chipsBox, form,
-      h('p.ch-foot', ['Demo assistant. ', h('button.ch-desk', { type: 'button', 'data-desk': 'lead' }, 'See what the club receives')]),
+      h('p.ch-foot', ['Demo assistant. ', h('button.ch-desk', { type: 'button', 'data-desk': 'lead' }, 'See what the team receives')]),
     ]);
     document.body.append(launch, panel);
     if (transcript.length && lead) transcript.slice(-30).forEach((m) => bubble(m.who, m.who === 'bot' ? fmt(m.text) : [h('p', m.text)]));
